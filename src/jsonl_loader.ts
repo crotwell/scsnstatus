@@ -1,6 +1,7 @@
 import * as sp from 'seisplotjs';
 import {Duration, DateTime, Interval} from 'luxon';
 import {calcHost} from './util';
+import {secret_key} from './secrets';
 
 //export const DEFAULT_HOST = "eeyore.seis.sc.edu"
 export const DEFAULT_HOST = calcHost();
@@ -263,7 +264,7 @@ export function parseKVBatteryJsonline(line) {
 
 export class CellStatusService {
 
-  relativeURL = '/scsn/cell-stats/';
+  relativeURL = `/${secret_key}/cell-stats/`;
   baseURL = `http://${DEFAULT_HOST}${this.relativeURL}`;
   cache = [];
   maxCacheLength = 100;
@@ -399,10 +400,10 @@ export function loadStats(stationList: Array<string>, chan: string, interval: In
   const loc = "SH";
   const one_hour = Duration.fromObject({hours: 1});
   const protocol = sp.util.checkProtocol();
-  let root = `${protocol}//${host}/scsn`;
-  let pattern = "jsonl/%n/%s/%Y/%j/%n.%s.%l.%c.%Y.%j.%H.jsonl";
+  let root = `${protocol}//${host}/`;
+  let pattern = `${secret_key}/jsonl/%n/%s/%Y/%j/%n.%s.%l.%c.%Y.%j.%H.jsonl`;
   let msArchive = new sp.mseedarchive.MSeedArchive(root, pattern);
-  let fdsn_pattern = "jsonl/FDSN\:%n/%s/%Y/%j/FDSN\:%n.%s.%l.%c.%Y.%j.%H.jsonl";
+  let fdsn_pattern = `${secret_key}jsonl/FDSN\:%n/%s/%Y/%j/FDSN\:%n.%s.%l.%c.%Y.%j.%H.jsonl`;
   let fdsn_msArchive = new sp.mseedarchive.MSeedArchive(root, fdsn_pattern);
   let promiseList = [];
   for(const sta of stationList) {

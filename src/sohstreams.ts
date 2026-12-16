@@ -5,8 +5,9 @@ import {
   createKeyCheckboxes,
 } from './statpage.js'
 import {createNavigation} from './navbar';
+import {secret_key} from './secrets';
 
-const MSEED_URL = "https://eeyore.seis.sc.edu/mseed";
+const MSEED_URL = `https://eeyore.seis.sc.edu/${secret_key}/mseed`;
 const KEY_MASSPOS = "MassPos";
 const KEY_CLOCK_QUAL = "ClockQual";
 const KEY_CLOCK_PHASE = "ClockPhase";

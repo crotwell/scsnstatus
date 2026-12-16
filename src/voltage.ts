@@ -13,7 +13,7 @@ import {
 } from './statpage'
 import {loadActiveStations} from './util';
 
-import { Duration} from 'luxon';
+import { DateTime, Duration, Interval} from 'luxon';
 
 import {createNavigation} from './navbar';
 
@@ -68,7 +68,7 @@ let selectedStations: Array<string> = [];
 const timeChooser = initTimeChooser(Duration.fromISO("P7DT0M"), (timerange => {
   dataPromise = loadLatencyVoltage(selectedStations, timerange)
   .then(allStats => {
-    doPlotInner(allStats);
+    doPlotInner(allStats, timerange);
     return allStats;
   });
 }));
@@ -99,7 +99,8 @@ const stationCallback = function(sta: string, checked: boolean) {
     }
     return allStats;
   }).then((allStats: Array<LatencyVoltage>) => {
-    doPlotInner(allStats);
+    let timerange = timeChooser.getTimeRange();
+    doPlotInner(allStats, timerange);
   });
 }
 
@@ -160,7 +161,7 @@ loadActiveStations()
     let timerange = timeChooser.getTimeRange();
     dataPromise = loadLatencyVoltage(selectedStations, timerange)
       .then(allStats => {
-        doPlotInner(allStats);
+        doPlotInner(allStats, timerange);
         return allStats;
       }).then( (allStats) => {
         return allStats;
@@ -171,12 +172,12 @@ loadActiveStations()
     return dataPromise;
 });
 
-function doPlotInner(allStats: Array<LatencyVoltage>) {
+function doPlotInner(allStats: Array<LatencyVoltage>, timerange: Interval) {
   if (allStats.length > 0) {
     createKeyCheckbox(allStats[0]);
   }
   allStats.sort(timesort);
-  const xRange = null;
+  const xRange: [DateTime<true>, DateTime<true>] = [timerange.start, timerange.end];
   const yRange: [number, number] = [11, 15]
   doPlot("div.plot",
           allStats,
